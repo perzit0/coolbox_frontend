@@ -23,6 +23,7 @@ import Promociones from './features/tienda/Promociones'
 import PedidosOnline from './features/tienda/PedidosOnline'
 import MaestroClientes from './features/clientes/MaestroClientes'
 import Integracion from './features/clientes/Integracion'
+import Comprobantes from './features/comprobantes/Comprobantes'
 
 /** Página de inicio según el rol activo. */
 function inicioDeRol(rol) {
@@ -153,6 +154,7 @@ export default function App() {
         {puede('pedidos.gestionar') && <Route path="/pedidos-online" element={<PedidosOnline />} />}
         {puede('clientes.gestionar') && <Route path="/clientes" element={<MaestroClientes />} />}
         {puede('integracion.gestionar') && <Route path="/integracion" element={<Integracion />} />}
+        {puede('comprobantes.ver') && <Route path="/comprobantes" element={<Comprobantes puedeSincronizar={puede('comprobantes.gestionar')} />} />}
         <Route path="/mi-cuenta" element={<MiCuenta sesion={sesion} onUsuario={actualizarUsuario} />} />
         <Route path="*" element={<Navigate to={inicioDeRol(rol)} replace />} />
       </Routes>

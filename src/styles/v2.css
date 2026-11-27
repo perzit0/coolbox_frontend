@@ -516,3 +516,29 @@ a.btn, .btn { text-decoration: none; }
 .json-box { background: #111827; color: #e5e7eb; border-radius: 8px; padding: 12px; font-size: .8rem; max-height: 360px; overflow: auto; white-space: pre-wrap; }
 .devolucion-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid #eee; }
 .traza-detalle { max-width: 280px; overflow-wrap: anywhere; }
+
+/* Gestor documental de comprobantes */
+.gestor-layout { display: grid; grid-template-columns: 290px 1fr; gap: 20px; align-items: start; }
+@media (max-width: 1000px) { .gestor-layout { grid-template-columns: 1fr; } }
+.arbol-card { padding-bottom: 10px; position: sticky; top: 16px; }
+.arbol-nodo { display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 8px; border-radius: 8px; margin: 1px 8px; }
+.arbol-nodo.raiz { padding-left: 8px; margin-top: 6px; }
+.arbol-nodo.activo { background: var(--cb-red-soft-2); }
+.arbol-nodo.activo .arbol-etiqueta { color: var(--cb-red); font-weight: 700; }
+.arbol-flecha { width: 18px; flex: 0 0 18px; border: 0; background: none; color: var(--cb-muted); cursor: pointer; font-size: 0.8rem; padding: 0; }
+.arbol-etiqueta { flex: 1; display: flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; text-align: left; padding: 4px 2px; color: inherit; font: inherit; font-size: 0.875rem; }
+.arbol-etiqueta .icon { color: #c9a227; }
+.arbol-cantidad { font-size: 0.75rem; color: var(--cb-muted); font-variant-numeric: tabular-nums; }
+.arbol-vacio { padding: 8px 18px; }
+.gestor-header { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.gestor-ruta { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--cb-muted); min-width: 220px; }
+.gestor-buscar { max-width: 340px; }
+.archivos-lista { display: flex; flex-direction: column; gap: 2px; }
+.archivo-chip { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+.archivo-chip .btn-sm { min-width: 64px; justify-content: flex-start; }
+.estado-copia { display: inline-flex; color: #c8c8c8; padding: 0 2px; }
+.estado-copia.si { color: var(--cb-success); }
+.btn-xs { padding: 2px 4px; min-height: 0; }
+.hash { word-break: break-all; font-size: 0.8rem; background: #f6f6f6; padding: 8px 10px; border-radius: 8px; }
+.verif-fila { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.verif-fila .badge { margin-left: auto; }

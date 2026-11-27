@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { abrirArchivo, devolucionesApi, ventasApi } from '../../api/client'
+import { abrirArchivo, descargarArchivo, devolucionesApi, ventasApi } from '../../api/client'
 import { useAutorizacion } from '../../components/Autorizacion'
 import { useFeedback } from '../../components/Feedback'
 import Icon from '../../components/Icon'
@@ -19,6 +19,9 @@ export default function ComprobanteModal({ venta, onClose, recienCreada = false,
 
   async function abrir(path) {
     try { await abrirArchivo(path) } catch (err) { fb.error(err.detail || 'El archivo no está disponible.') }
+  }
+  async function bajar(path) {
+    try { await descargarArchivo(path, 'cdr.zip') } catch (err) { fb.error(err.detail || 'El archivo no está disponible.') }
   }
 
   async function reintentar(clave, accion) {
@@ -88,6 +91,7 @@ export default function ComprobanteModal({ venta, onClose, recienCreada = false,
             </span>
             {venta.tiene_pdf && <button type="button" className="btn btn-outline btn-sm" onClick={() => abrir(`/ventas/${venta.id}/comprobante/pdf`)}><Icon name="file" size={15} /> PDF</button>}
             {venta.tiene_xml && <button type="button" className="btn btn-ghost btn-sm" onClick={() => abrir(`/ventas/${venta.id}/comprobante/xml`)}>XML</button>}
+            {venta.tiene_cdr && <button type="button" className="btn btn-ghost btn-sm" title="Constancia de recepción de la SUNAT" onClick={() => bajar(`/ventas/${venta.id}/comprobante/cdr`)}>CDR</button>}
             {puedeReintentar && venta.estado_sunat !== 'aceptado' && !anulada && (
               <button type="button" className="btn btn-outline btn-sm" disabled={reintentando === 'venta'}
                 onClick={() => reintentar('venta', () => ventasApi.reintentarComprobante(venta.id))}>
@@ -114,6 +118,7 @@ export default function ComprobanteModal({ venta, onClose, recienCreada = false,
               </span>
               {d.tiene_pdf && <button type="button" className="btn btn-outline btn-sm" onClick={() => abrir(`/devoluciones/${d.id}/comprobante/pdf`)}><Icon name="file" size={15} /> PDF</button>}
               {d.tiene_xml && <button type="button" className="btn btn-ghost btn-sm" onClick={() => abrir(`/devoluciones/${d.id}/comprobante/xml`)}>XML</button>}
+              {d.tiene_cdr && <button type="button" className="btn btn-ghost btn-sm" title="Constancia de recepción de la SUNAT" onClick={() => bajar(`/devoluciones/${d.id}/comprobante/cdr`)}>CDR</button>}
               {puedeReintentar && d.estado_sunat !== 'aceptado' && (
                 <button type="button" className="btn btn-outline btn-sm" disabled={reintentando === d.id}
                   onClick={() => reintentar(d.id, () => devolucionesApi.reintentarNota(d.id))}>

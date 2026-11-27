@@ -79,6 +79,7 @@ export default function Integracion() {
   const [direccion, setDireccion] = useState('')
   const [importando, setImportando] = useState(false)
   const [lote, setLote] = useState(null)
+  const [prueba, setPrueba] = useState(null) // null | 'probando' | resultado
   const archivo = useRef(null)
 
   const cargar = () => {
@@ -103,6 +104,17 @@ export default function Integracion() {
       if (e.body?.lote) { cargar(); cargarTraza() }
       fb.error(e.body?.lote?.mensaje || e.detail || 'La API del otro grupo no respondió.')
     } finally { setImportando(false) }
+  }
+  const probar = async () => {
+    setPrueba('probando')
+    try {
+      const r = await integracionApi.probar()
+      setPrueba(r)
+      if (r.activa) fb.ok(`La API de ${estado?.socio?.nombre || 'el otro grupo'} está activa (${r.ms} ms, ${r.registros} clientes).`)
+      else fb.error(r.mensaje)
+    } catch (e) {
+      setPrueba(null); fb.error(e.detail || 'No se pudo probar la conexión.')
+    } finally { cargarTraza() }
   }
   const subirArchivo = async (ev) => {
     const file = ev.target.files?.[0]
@@ -152,9 +164,21 @@ export default function Integracion() {
           <div className="integ-titulo"><Icon name="swap" /> Vuelta: API de {socio?.nombre || 'el otro grupo'}</div>
           <p className="small muted">{socio?.configurado ? <code>{socio.url}</code> : <span className="neg">Falta INTEGRACION_SOCIO_URL en el backend.</span>}</p>
           <p className="small">Clave de su API: {socio?.tiene_clave ? <span className="badge badge-green">configurada</span> : <span className="badge badge-gray">sin clave</span>} · {estado?.reintentos || 3} reintentos si no responde</p>
+          {prueba && prueba !== 'probando' && (
+            <p className="small">
+              Estado de su API: {prueba.activa
+                ? <span className="badge badge-green">Activa</span>
+                : <span className="badge badge-red">Sin servicio</span>}
+              {' '}{prueba.http ? `HTTP ${prueba.http} · ` : ''}{prueba.ms} ms{prueba.registros != null ? ` · ${prueba.registros} clientes disponibles` : ''}
+              {!prueba.activa && <span className="cell-sub">Nuestro maestro sigue funcionando con lo ya importado.</span>}
+            </p>
+          )}
           <div className="actions-inline">
             <button type="button" className="btn btn-primary" disabled={!socio?.configurado || importando || !estado?.disponible} onClick={importar}>
               <Icon name="refresh" /> {importando ? 'Importando…' : `Importar clientes de ${socio?.nombre || 'su API'}`}
+            </button>
+            <button type="button" className="btn btn-outline" disabled={!socio?.configurado || prueba === 'probando'} onClick={probar}>
+              <Icon name="shield" /> {prueba === 'probando' ? 'Probando…' : 'Probar conexión'}
             </button>
             <button type="button" className="btn btn-outline" disabled={importando || !estado?.disponible} onClick={() => archivo.current?.click()}>
               <Icon name="file" /> Cargar JSON

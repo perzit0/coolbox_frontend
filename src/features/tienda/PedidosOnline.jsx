@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { abrirArchivo, pedidosOnlineApi } from '../../api/client'
+import { abrirArchivo, descargarArchivo, pedidosOnlineApi } from '../../api/client'
 import { useFeedback } from '../../components/Feedback'
 import Icon from '../../components/Icon'
 import Modal from '../../components/Modal'
@@ -51,6 +51,7 @@ export default function PedidosOnline() {
   }
   const abrirNota = (dev, formato) => abrirArchivo(`/pedidos-online/devoluciones/${dev.id}/comprobante/${formato}`).catch((e) => fb.error(e.detail))
   const abrir = (p, c, formato) => abrirArchivo(`/pedidos-online/${p.id}/comprobante/${c.tipo}/${formato}`).catch((e) => fb.error(e.detail))
+  const bajarCdr = (path) => descargarArchivo(path, 'cdr.zip').catch((e) => fb.error(e.detail))
   const c = datos?.conteo || {}
 
   return (
@@ -139,6 +140,7 @@ export default function PedidosOnline() {
                     <span className={`badge ${(ESTADO_SUNAT[cp.estado_sunat] || {}).clase || 'badge-gray'}`}>{(ESTADO_SUNAT[cp.estado_sunat] || {}).label || cp.estado_sunat}</span>
                     {cp.tiene_pdf && <button type="button" className="btn btn-outline btn-sm" onClick={() => abrir(detalle, cp, 'pdf')}><Icon name="file" size={15} /> PDF</button>}
                     {cp.tiene_xml && <button type="button" className="btn btn-ghost btn-sm" onClick={() => abrir(detalle, cp, 'xml')}>XML</button>}
+                    {cp.tiene_cdr && <button type="button" className="btn btn-ghost btn-sm" title="Constancia de recepción de la SUNAT" onClick={() => bajarCdr(`/pedidos-online/${detalle.id}/comprobante/${cp.tipo}/cdr`)}>CDR</button>}
                     {['pendiente', 'error'].includes(cp.estado_sunat) && (
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => reintentar(detalle, cp.tipo)}><Icon name="refresh" size={15} /> Reintentar</button>
                     )}
@@ -160,6 +162,7 @@ export default function PedidosOnline() {
                     <span className={`badge ${(ESTADO_SUNAT[dv.estado_sunat] || {}).clase || 'badge-gray'}`}>{(ESTADO_SUNAT[dv.estado_sunat] || {}).label || dv.estado_sunat}</span>
                     {dv.tiene_pdf && <button type="button" className="btn btn-outline btn-sm" onClick={() => abrirNota(dv, 'pdf')}><Icon name="file" size={15} /> PDF</button>}
                     {dv.tiene_xml && <button type="button" className="btn btn-ghost btn-sm" onClick={() => abrirNota(dv, 'xml')}>XML</button>}
+                    {dv.tiene_cdr && <button type="button" className="btn btn-ghost btn-sm" title="Constancia de recepción de la SUNAT" onClick={() => bajarCdr(`/pedidos-online/devoluciones/${dv.id}/comprobante/cdr`)}>CDR</button>}
                     {['pendiente', 'error'].includes(dv.estado_sunat) && (
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => reintentarNota(dv)}><Icon name="refresh" size={15} /> Reintentar</button>
                     )}

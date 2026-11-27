@@ -149,6 +149,34 @@ export async function abrirArchivo(path) {
   }
 }
 
+/** Descarga un archivo (p. ej. la CDR en .zip) con el nombre que envía el servidor. */
+export async function descargarArchivo(path, nombre = 'archivo') {
+  const token = tokenStore.get()
+  const r = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!r.ok) {
+    const body = await r.json().catch(() => ({}))
+    throw new ApiError(body.error || 'error_de_api', r.status, body.detail || 'El archivo no está disponible.')
+  }
+  const disposicion = r.headers.get('Content-Disposition') || ''
+  const sugerido = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposicion)
+  const url = URL.createObjectURL(await r.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = sugerido ? decodeURIComponent(sugerido[1]) : nombre
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60000)
+}
+
+/** Gestor documental: PDF, XML y CDR guardados por año, mes y día. */
+export const comprobantesApi = {
+  resumen: () => api('/comprobantes/resumen'),
+  listar: (params = {}) => api(`/comprobantes${qs(params)}`),
+  verificar: (id) => api(`/comprobantes/archivos/${id}/verificar`, json('POST', {})),
+  sincronizar: () => api('/comprobantes/sincronizar', json('POST', {})),
+}
+
 export const cajaApi = {
   miCaja: () => api('/cajas/mi-caja'),
   denominaciones: () => api('/cajas/denominaciones'),
@@ -194,6 +222,7 @@ export const maestroClientesApi = {
 export const integracionApi = {
   estado: () => api('/integracion/estado'),
   importar: () => api('/integracion/importar', json('POST', {})),
+  probar: () => api('/integracion/probar', json('POST', {})),
   importarArchivo: (payload) => api('/integracion/importar-archivo', json('POST', payload)),
   lotes: () => api('/integracion/lotes'),
   lote: (id, estado) => api(`/integracion/lotes/${id}${qs({ estado })}`),

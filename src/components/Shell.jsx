@@ -11,6 +11,7 @@ export const MENU = [
   { to: '/cajas', label: 'Control de cajas', icon: 'scale', perm: 'caja.supervisar' },
   { to: '/ventas', label: 'Historial de ventas', icon: 'receipt', perm: 'ventas.ver', end: true },
   { to: '/reportes', label: 'Reportes', icon: 'chart', perm: 'reportes.ver' },
+  { to: '/comprobantes', label: 'Comprobantes', icon: 'folder', perm: 'comprobantes.ver' },
   { seccion: 'Clientes' },
   { to: '/clientes', label: 'Maestro de clientes', icon: 'idcard', perm: 'clientes.gestionar' },
   { to: '/integracion', label: 'Integración (API)', icon: 'link', perm: 'integracion.gestionar' },
