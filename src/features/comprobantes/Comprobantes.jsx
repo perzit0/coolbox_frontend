@@ -148,8 +148,12 @@ export default function Comprobantes({ puedeSincronizar = false }) {
         r.desde_nube && `${r.desde_nube} restaurados desde la nube`,
         r.recuperados && `${r.recuperados} comprobantes recuperados de la API`,
         r.subidos && `${r.subidos} copiados a la nube`,
+        r.corregidos && `${r.corregidos} con archivos de otro comprobante retirados`,
       ].filter(Boolean)
       fb.ok(partes.length ? `Sincronizado: ${partes.join(', ')}.` : `Todo en orden: ${r.revisados} comprobantes revisados.`)
+      if (r.sin_archivos?.length) {
+        fb.error(`Sin archivos disponibles: ${r.sin_archivos.join(', ')}. Se emitieron con la API de facturación local y no están en la nube.`)
+      }
       cargarResumen(); setSel({ ...sel })
     } catch (e) { fb.error(e.detail || 'No se pudo sincronizar.') } finally { setSincronizando(false) }
   }

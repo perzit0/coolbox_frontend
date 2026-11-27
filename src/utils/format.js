@@ -80,6 +80,7 @@ export const ESTADO_SUNAT = {
   pendiente: { label: 'Pendiente SUNAT', clase: 'badge-yellow' },
   error: { label: 'Error SUNAT', clase: 'badge-red' },
   anulado: { label: 'No emitido (anulado)', clase: 'badge-gray' },
+  no_aplica: { label: 'Solo comprobante interno', clase: 'badge-gray' },
 }
 
 export const ESTADO_STOCK = {

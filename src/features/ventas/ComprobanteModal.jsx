@@ -92,7 +92,7 @@ export default function ComprobanteModal({ venta, onClose, recienCreada = false,
             {venta.tiene_pdf && <button type="button" className="btn btn-outline btn-sm" onClick={() => abrir(`/ventas/${venta.id}/comprobante/pdf`)}><Icon name="file" size={15} /> PDF</button>}
             {venta.tiene_xml && <button type="button" className="btn btn-ghost btn-sm" onClick={() => abrir(`/ventas/${venta.id}/comprobante/xml`)}>XML</button>}
             {venta.tiene_cdr && <button type="button" className="btn btn-ghost btn-sm" title="Constancia de recepción de la SUNAT" onClick={() => bajar(`/ventas/${venta.id}/comprobante/cdr`)}>CDR</button>}
-            {puedeReintentar && venta.estado_sunat !== 'aceptado' && !anulada && (
+            {puedeReintentar && !['aceptado', 'no_aplica'].includes(venta.estado_sunat) && !anulada && (
               <button type="button" className="btn btn-outline btn-sm" disabled={reintentando === 'venta'}
                 onClick={() => reintentar('venta', () => ventasApi.reintentarComprobante(venta.id))}>
                 <Icon name="refresh" size={15} /> {reintentando === 'venta' ? 'Emitiendo…' : 'Reintentar'}
