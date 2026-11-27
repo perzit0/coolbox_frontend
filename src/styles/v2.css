@@ -542,3 +542,4 @@ a.btn, .btn { text-decoration: none; }
 .hash { word-break: break-all; font-size: 0.8rem; background: #f6f6f6; padding: 8px 10px; border-radius: 8px; }
 .verif-fila { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
 .verif-fila .badge { margin-left: auto; }
+.cargando-pagina { padding: 2rem; color: var(--muted, #6b7280); }

@@ -19,7 +19,7 @@ export const tokenStore = {
 }
 
 /** Errores que invalidan la sesión: la app escucha este evento y cierra sesión. */
-const ERRORES_SESION = new Set(['token_expirado', 'token_invalido', 'usuario_no_encontrado', 'usuario_inactivo'])
+const ERRORES_SESION = new Set(['token_expirado', 'token_invalido', 'usuario_no_encontrado', 'usuario_inactivo', 'sesion_revocada'])
 
 export async function api(path, options = {}) {
   const token = tokenStore.get()
@@ -68,8 +68,12 @@ export const authApi = {
   seleccionarRol: (rol_id) => api('/auth/seleccionar-rol', json('POST', { rol_id })),
   liberarRol: () => api('/auth/liberar-rol', json('POST', {})),
   me: () => api('/auth/me'),
-  cambiarPassword: (password_actual, password_nueva) =>
-    api('/auth/cambiar-password', json('POST', { password_actual, password_nueva })),
+  // Al cambiar la contraseña el backend invalida los tokens anteriores y entrega uno nuevo.
+  cambiarPassword: async (password_actual, password_nueva) => {
+    const r = await api('/auth/cambiar-password', json('POST', { password_actual, password_nueva }))
+    if (r?.access_token) tokenStore.set(r.access_token)
+    return r
+  },
   actualizarPerfil: (payload) => api('/auth/perfil', json('PATCH', payload)),
   configurarPin: (password_actual, pin) => api('/auth/pin', json('PUT', { password_actual, pin })),
 }
@@ -139,7 +143,11 @@ export async function abrirArchivo(path) {
       const body = await r.json().catch(() => ({}))
       throw new ApiError(body.error || 'error_de_api', r.status, body.detail || 'El archivo no está disponible.')
     }
-    const url = URL.createObjectURL(await r.blob())
+    // Un blob hereda el origen de la app: solo el PDF se abre tal cual; el resto (XML) como texto plano
+    // para que un archivo manipulado no pueda ejecutar scripts dentro del sistema.
+    const datos = await r.blob()
+    const seguro = datos.type === 'application/pdf' ? datos : new Blob([datos], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(seguro)
     if (ventana) ventana.location.href = url
     else window.location.href = url
     setTimeout(() => URL.revokeObjectURL(url), 60000)
@@ -162,7 +170,7 @@ export async function descargarArchivo(path, nombre = 'archivo') {
   const url = URL.createObjectURL(await r.blob())
   const a = document.createElement('a')
   a.href = url
-  a.download = sugerido ? decodeURIComponent(sugerido[1]) : nombre
+  a.download = (sugerido ? decodeURIComponent(sugerido[1]) : nombre).replace(/[\\/:*?"<>|]+/g, '_')
   document.body.appendChild(a)
   a.click()
   a.remove()

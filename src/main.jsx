@@ -18,3 +18,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </React.StrictMode>
 )
+
+// Tras un nuevo despliegue, una pestaña abierta puede pedir pantallas que ya no existen: se recarga una vez.
+window.addEventListener('vite:preloadError', () => {
+  if (!sessionStorage.getItem('coolbox_recarga')) { sessionStorage.setItem('coolbox_recarga', '1'); window.location.reload() }
+})

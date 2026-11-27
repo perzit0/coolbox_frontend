@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { authApi, tokenStore } from './api/client'
 import { useFeedback } from './components/Feedback'
@@ -8,22 +8,23 @@ import SeleccionRol from './features/auth/SeleccionRol'
 import CambioPasswordObligatorio from './features/auth/CambioPasswordObligatorio'
 import Shell from './components/Shell'
 
-import DashboardAdmin from './features/admin/DashboardAdmin'
-import GestionUsuarios from './features/admin/GestionUsuarios'
-import Reportes from './features/admin/Reportes'
-import Productos from './features/productos/Productos'
-import GestionStock from './features/productos/GestionStock'
-import GuiaSku from './features/productos/GuiaSku'
-import NuevaVenta from './features/ventas/NuevaVenta'
-import HistorialVentas from './features/ventas/HistorialVentas'
-import MiCuenta from './features/cuenta/MiCuenta'
-import MiCaja from './features/caja/MiCaja'
-import ControlCajas from './features/caja/ControlCajas'
-import Promociones from './features/tienda/Promociones'
-import PedidosOnline from './features/tienda/PedidosOnline'
-import MaestroClientes from './features/clientes/MaestroClientes'
-import Integracion from './features/clientes/Integracion'
-import Comprobantes from './features/comprobantes/Comprobantes'
+// Cada pantalla se descarga solo cuando se abre (carga inicial más liviana).
+const DashboardAdmin = lazy(() => import('./features/admin/DashboardAdmin'))
+const GestionUsuarios = lazy(() => import('./features/admin/GestionUsuarios'))
+const Reportes = lazy(() => import('./features/admin/Reportes'))
+const Productos = lazy(() => import('./features/productos/Productos'))
+const GestionStock = lazy(() => import('./features/productos/GestionStock'))
+const GuiaSku = lazy(() => import('./features/productos/GuiaSku'))
+const NuevaVenta = lazy(() => import('./features/ventas/NuevaVenta'))
+const HistorialVentas = lazy(() => import('./features/ventas/HistorialVentas'))
+const MiCuenta = lazy(() => import('./features/cuenta/MiCuenta'))
+const MiCaja = lazy(() => import('./features/caja/MiCaja'))
+const ControlCajas = lazy(() => import('./features/caja/ControlCajas'))
+const Promociones = lazy(() => import('./features/tienda/Promociones'))
+const PedidosOnline = lazy(() => import('./features/tienda/PedidosOnline'))
+const MaestroClientes = lazy(() => import('./features/clientes/MaestroClientes'))
+const Integracion = lazy(() => import('./features/clientes/Integracion'))
+const Comprobantes = lazy(() => import('./features/comprobantes/Comprobantes'))
 
 /** Página de inicio según el rol activo. */
 function inicioDeRol(rol) {
@@ -139,6 +140,7 @@ export default function App() {
         } catch (err) { fb.error(err.detail || 'No fue posible cambiar de rol.') }
       }}
     >
+      <Suspense fallback={<div className="cargando-pagina">Cargando…</div>}>
       <Routes>
         {rol.es_admin && <Route path="/admin" element={<DashboardAdmin sesion={sesion} />} />}
         {puede('usuarios.ver') && <Route path="/admin/usuarios" element={<GestionUsuarios sesion={sesion} />} />}
@@ -158,6 +160,7 @@ export default function App() {
         <Route path="/mi-cuenta" element={<MiCuenta sesion={sesion} onUsuario={actualizarUsuario} />} />
         <Route path="*" element={<Navigate to={inicioDeRol(rol)} replace />} />
       </Routes>
+      </Suspense>
     </Shell>
   )
 }
