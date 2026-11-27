@@ -23,3 +23,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 window.addEventListener('vite:preloadError', () => {
   if (!sessionStorage.getItem('coolbox_recarga')) { sessionStorage.setItem('coolbox_recarga', '1'); window.location.reload() }
 })
+
+// Al abrir la página se despierta el backend y, a través de él, la API de facturación
+// (servicios gratuitos que se duermen). No envía datos; si falla, no pasa nada.
+fetch(`${(import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')}/despertar`, { keepalive: true }).catch(() => {})
