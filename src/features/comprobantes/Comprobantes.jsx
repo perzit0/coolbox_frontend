@@ -81,6 +81,25 @@ function VerificarModal({ archivo, onClose }) {
 }
 
 /** Gestor documental: los PDF, XML y CDR de la SUNAT guardados por tipo, año, mes y día. */
+/** Copia local en la PC (agente de respaldo): cuándo se sincronizó y cuántos archivos tiene. */
+function RespaldoLocal({ datos, total }) {
+  const equipo = datos?.equipos?.[0]
+  const minutos = equipo ? Math.round((Date.now() - new Date(equipo.ultimo_contacto).getTime()) / 60000) : null
+  const hace = minutos == null ? '' : minutos < 1 ? 'hace instantes' : minutos < 60 ? `hace ${minutos} min` : minutos < 1440 ? `hace ${Math.round(minutos / 60)} h` : `hace ${Math.round(minutos / 1440)} días`
+  const alDia = equipo && minutos <= 15 && equipo.archivos >= (total || 0)
+  return (
+    <div className="stat-card">
+      <p className="stat-label">Copia local en la PC</p>
+      <p className="stat-value">{equipo ? `${equipo.archivos}/${total ?? equipo.total_indice}` : '—'}</p>
+      <p className="stat-hint">
+        {!datos ? '' : !datos.habilitado ? <span className="neg">No habilitada (falta RESPALDO_API_KEY)</span>
+          : !equipo ? <span className="neg">Ninguna PC conectada: ejecuta instalar_respaldo.bat</span>
+            : <span className={alDia ? 'pos' : 'neg'} title={equipo.carpeta}>{equipo.equipo} · {hace}{equipo.pendientes ? ` · ${equipo.pendientes} pendientes` : ''}</span>}
+      </p>
+    </div>
+  )
+}
+
 export default function Comprobantes({ puedeSincronizar = false }) {
   const fb = useFeedback()
   const [resumen, setResumen] = useState(null)
@@ -141,7 +160,7 @@ export default function Comprobantes({ puedeSincronizar = false }) {
       <div className="page-header">
         <div>
           <h1 className="page-title">Comprobantes electrónicos</h1>
-          <p className="page-subtitle">Cada PDF, XML firmado y CDR que entrega la SUNAT se descarga una sola vez y queda en la carpeta del sistema, ordenado por tipo, año, mes y día, con una copia en la nube. Al abrirlos no se consulta la API.</p>
+          <p className="page-subtitle">Cada PDF, XML firmado y CDR que entrega la SUNAT se descarga una sola vez y queda ordenado por tipo, año, mes y día en la carpeta del sistema, en la nube y en la copia local de la PC. Al abrirlos no se consulta la API.</p>
         </div>
         {puedeSincronizar && (
           <button type="button" className="btn btn-outline" disabled={sincronizando} onClick={sincronizar}>
@@ -170,6 +189,7 @@ export default function Comprobantes({ puedeSincronizar = false }) {
               : <span className="neg">No configurada (solo carpeta local)</span>)}
           </p>
         </div>
+        <RespaldoLocal datos={resumen?.respaldo_local} total={tot?.archivos} />
       </div>
 
       <div className="gestor-layout">
