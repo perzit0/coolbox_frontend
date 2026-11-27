@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
 
 export class ApiError extends Error {
   constructor(message, status, detail, body = {}) {
@@ -228,11 +228,18 @@ export const maestroClientesApi = {
 }
 
 export const integracionApi = {
-  estado: () => api('/integracion/estado'),
-  importar: () => api('/integracion/importar', json('POST', {})),
-  probar: () => api('/integracion/probar', json('POST', {})),
-  importarArchivo: (payload) => api('/integracion/importar-archivo', json('POST', payload)),
-  lotes: () => api('/integracion/lotes'),
+  socios: () => api('/integracion/socios'),
+  crearSocio: (payload) => api('/integracion/socios', json('POST', payload)),
+  editarSocio: (id, payload) => api(`/integracion/socios/${id}`, json('PATCH', payload)),
+  nuevaClave: (id) => api(`/integracion/socios/${id}/clave-entrante`, json('POST', {})),
+  estado: (id) => api(`/integracion/socios/${id}/estado`),
+  importar: (id) => api(`/integracion/socios/${id}/importar`, json('POST', {})),
+  probar: (id) => api(`/integracion/socios/${id}/probar`, json('POST', {})),
+  importarArchivo: (id, payload) => api(`/integracion/socios/${id}/importar-archivo`, json('POST', payload)),
+  lotes: (socio) => api(`/integracion/lotes${qs({ socio })}`),
   lote: (id, estado) => api(`/integracion/lotes/${id}${qs({ estado })}`),
-  traza: (direccion) => api(`/integracion/traza${qs({ direccion })}`),
+  traza: (socio, direccion) => api(`/integracion/traza${qs({ socio, direccion })}`),
 }
+
+/** Avisa al menú lateral que la lista de empresas cambió. */
+export const avisarSocios = () => window.dispatchEvent(new CustomEvent('coolbox:socios'))

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { maestroClientesApi } from '../../api/client'
+import { integracionApi, maestroClientesApi } from '../../api/client'
 import { useFeedback } from '../../components/Feedback'
 import Icon from '../../components/Icon'
 import Modal from '../../components/Modal'
@@ -97,7 +97,9 @@ function ClienteForm({ cliente, onClose, onSaved }) {
  * de la tienda online, de un registro manual o de la integración con el grupo pareado. */
 export default function MaestroClientes() {
   const fb = useFeedback()
-  const [f, setF] = useState({ q: '', origen: '', activo: '1', pagina: 1 })
+  const [f, setF] = useState({ q: '', origen: '', empresa: '', activo: '1', pagina: 1 })
+  const [empresas, setEmpresas] = useState([])
+  useEffect(() => { integracionApi.socios().then((r) => setEmpresas(r.socios)).catch(() => {}) }, [])
   const [datos, setDatos] = useState(null)
   const [resumen, setResumen] = useState([])
   const [form, setForm] = useState(null) // null | {} (nuevo) | cliente
@@ -158,11 +160,20 @@ export default function MaestroClientes() {
         </div>
         <div className="form-group compact">
           <label>Origen</label>
-          <select className="form-control" value={f.origen} onChange={(e) => setF({ ...f, origen: e.target.value, pagina: 1 })}>
+          <select className="form-control" value={f.origen} onChange={(e) => setF({ ...f, origen: e.target.value, empresa: '', pagina: 1 })}>
             <option value="">Todos</option>
             {Object.entries(ORIGEN_CLIENTE).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </div>
+        {empresas.length > 0 && (f.origen === '' || f.origen === 'integracion') && (
+          <div className="form-group compact">
+            <label>Empresa</label>
+            <select className="form-control" value={f.empresa} onChange={(e) => setF({ ...f, empresa: e.target.value, pagina: 1 })}>
+              <option value="">Todas</option>
+              {empresas.map((e) => <option key={e.id} value={e.nombre}>{e.nombre}</option>)}
+            </select>
+          </div>
+        )}
         <div className="form-group compact">
           <label>Estado</label>
           <select className="form-control" value={f.activo} onChange={(e) => setF({ ...f, activo: e.target.value, pagina: 1 })}>

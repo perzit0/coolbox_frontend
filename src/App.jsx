@@ -23,7 +23,8 @@ const ControlCajas = lazy(() => import('./features/caja/ControlCajas'))
 const Promociones = lazy(() => import('./features/tienda/Promociones'))
 const PedidosOnline = lazy(() => import('./features/tienda/PedidosOnline'))
 const MaestroClientes = lazy(() => import('./features/clientes/MaestroClientes'))
-const Integracion = lazy(() => import('./features/clientes/Integracion'))
+const Integraciones = lazy(() => import('./features/integraciones/Integraciones'))
+const IntegracionEmpresa = lazy(() => import('./features/integraciones/IntegracionEmpresa'))
 const Comprobantes = lazy(() => import('./features/comprobantes/Comprobantes'))
 
 /** Página de inicio según el rol activo. */
@@ -155,7 +156,12 @@ export default function App() {
         {puede('promociones.gestionar') && <Route path="/promociones" element={<Promociones />} />}
         {puede('pedidos.gestionar') && <Route path="/pedidos-online" element={<PedidosOnline />} />}
         {puede('clientes.gestionar') && <Route path="/clientes" element={<MaestroClientes />} />}
-        {puede('integracion.gestionar') && <Route path="/integracion" element={<Integracion />} />}
+        {puede('integracion.gestionar') && <>
+          <Route path="/integraciones" element={<Integraciones />} />
+          <Route path="/integraciones/nueva" element={<Integraciones />} />
+          <Route path="/integraciones/:id" element={<IntegracionEmpresa />} />
+          <Route path="/integracion" element={<Navigate to="/integraciones" replace />} />
+        </>}
         {puede('comprobantes.ver') && <Route path="/comprobantes" element={<Comprobantes puedeSincronizar={puede('comprobantes.gestionar')} />} />}
         <Route path="/mi-cuenta" element={<MiCuenta sesion={sesion} onUsuario={actualizarUsuario} />} />
         <Route path="*" element={<Navigate to={inicioDeRol(rol)} replace />} />

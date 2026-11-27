@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
+import { integracionApi } from '../api/client'
 import Icon from './Icon'
 
 /** Ítems del menú lateral. `perm` filtra según los permisos del rol activo. */
@@ -14,7 +15,7 @@ export const MENU = [
   { to: '/comprobantes', label: 'Comprobantes', icon: 'folder', perm: 'comprobantes.ver' },
   { seccion: 'Clientes' },
   { to: '/clientes', label: 'Maestro de clientes', icon: 'idcard', perm: 'clientes.gestionar' },
-  { to: '/integracion', label: 'Integración (API)', icon: 'link', perm: 'integracion.gestionar' },
+  { to: '/integraciones', label: 'Integraciones', icon: 'link', perm: 'integracion.gestionar', grupo: 'integraciones' },
   { seccion: 'Tienda online' },
   { to: '/pedidos-online', label: 'Pedidos online', icon: 'truck', perm: 'pedidos.gestionar' },
   { to: '/promociones', label: 'Promociones', icon: 'percent', perm: 'promociones.gestionar' },
@@ -32,6 +33,50 @@ export function itemsVisibles(rol) {
   const visibles = MENU.filter((it) => (!it.soloAdmin || esAdmin) && (!it.perm || permisos.has(it.perm)))
   // Quitar encabezados de sección sin ítems debajo
   return visibles.filter((it, i) => !it.seccion || (visibles[i + 1] && !visibles[i + 1].seccion))
+}
+
+/** "Integraciones": se despliega con las empresas con las que compartimos clientes. */
+function GrupoIntegraciones({ item }) {
+  const location = useLocation()
+  const dentro = location.pathname.startsWith('/integraciones')
+  const [abierto, setAbierto] = useState(dentro)
+  const [datos, setDatos] = useState(null)
+  const cargar = () => integracionApi.socios().then(setDatos).catch(() => setDatos({ socios: [] }))
+  useEffect(() => { if (abierto && !datos) cargar() }, [abierto]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (dentro) setAbierto(true) }, [dentro])
+  useEffect(() => {
+    const recargar = () => cargar()
+    window.addEventListener('coolbox:socios', recargar)
+    return () => window.removeEventListener('coolbox:socios', recargar)
+  }, [])
+
+  return (
+    <div className={`nav-grupo ${abierto ? 'abierto' : ''}`}>
+      <button type="button" className={`nav-grupo-btn ${dentro ? 'dentro' : ''}`} aria-expanded={abierto} onClick={() => setAbierto((v) => !v)}>
+        <Icon name={item.icon} size={18} />
+        <span>{item.label}</span>
+        <Icon name="chevron" size={15} className="nav-grupo-flecha" />
+      </button>
+      {abierto && (
+        <div className="nav-sub">
+          {!datos ? <span className="nav-sub-info">Cargando…</span> : (
+            <>
+              {datos.socios.length === 0 && <span className="nav-sub-info">Sin empresas registradas</span>}
+              {datos.socios.map((s) => (
+                <NavLink key={s.id} to={`/integraciones/${s.id}`} title={s.nombre}>
+                  <span className={`nav-punto ${s.activo ? 'on' : ''}`} />
+                  <span className="nav-sub-texto">{s.nombre}</span>
+                </NavLink>
+              ))}
+              {datos.puede_administrar && (
+                <NavLink to="/integraciones/nueva" className="nav-sub-agregar"><Icon name="plus" size={14} /> Agregar empresa</NavLink>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
 }
 
 function iniciales(usuario) {
@@ -55,6 +100,8 @@ export default function Shell({ sesion, onLogout, onCambiarRol, children }) {
         <nav className="sidebar-nav">
           {itemsVisibles(rol_activo).map((item) => item.seccion ? (
             <div key={item.seccion} className="nav-section">{item.seccion}</div>
+          ) : item.grupo === 'integraciones' ? (
+            <GrupoIntegraciones key={item.to} item={item} />
           ) : (
             <NavLink key={item.to} to={item.to} end={item.end}>
               <Icon name={item.icon} size={18} />
