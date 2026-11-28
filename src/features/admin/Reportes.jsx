@@ -37,7 +37,6 @@ export default function Reportes() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Reportes de ventas</h1>
-          <p className="page-subtitle">Indicadores calculados sobre ventas completadas (hora de Lima).</p>
         </div>
         <button className="btn btn-outline no-print" onClick={() => window.print()}><Icon name="printer" /> Imprimir</button>
       </div>

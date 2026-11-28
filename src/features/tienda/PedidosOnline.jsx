@@ -59,7 +59,6 @@ export default function PedidosOnline() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Pedidos online</h1>
-          <p className="page-subtitle">Compras de la tienda web con recojo en tienda. Prepara el pedido y entrégalo solo al titular, verificando su documento.</p>
         </div>
         <button type="button" className="btn btn-outline" onClick={cargar}><Icon name="refresh" /> Actualizar</button>
       </div>

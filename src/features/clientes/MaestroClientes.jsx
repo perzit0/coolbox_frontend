@@ -23,6 +23,37 @@ function ClienteForm({ cliente, onClose, onSaved }) {
   const esRuc = f.tipo_documento === 'RUC'
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }))
   const numero = (v) => (['DNI', 'RUC'].includes(f.tipo_documento) ? v.replace(/\D/g, '') : v.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+  const [consulta, setConsulta] = useState({ estado: 'idle', mensaje: '' })
+
+  useEffect(() => {
+    const largo = { DNI: 8, RUC: 11 }[f.tipo_documento]
+    if (cliente || !largo || f.nro_documento.length !== largo) {
+      setConsulta({ estado: 'idle', mensaje: '' })
+      return undefined
+    }
+    let vivo = true
+    setConsulta({ estado: 'buscando', mensaje: '' })
+    const t = setTimeout(() => {
+      maestroClientesApi.consultar(f.nro_documento).then((r) => {
+        if (!vivo) return
+        if (r.existe) {
+          setConsulta({ estado: 'error', mensaje: `Este ${r.tipo} ya está registrado en el maestro de clientes.` })
+          return
+        }
+        setF((x) => (r.tipo === 'RUC'
+          ? { ...x, razon_social: r.nombre || x.razon_social, direccion: r.direccion || x.direccion }
+          : {
+              ...x,
+              nombres: r.nombres || x.nombres,
+              apellidos: [r.apellido_paterno, r.apellido_materno].filter(Boolean).join(' ') || x.apellidos,
+            }))
+        setConsulta({ estado: 'ok', mensaje: r.aviso || '' })
+      }).catch((err) => {
+        if (vivo) setConsulta({ estado: 'error', mensaje: err.detail || 'No se pudo consultar el documento.' })
+      })
+    }, 300)
+    return () => { vivo = false; clearTimeout(t) }
+  }, [f.tipo_documento, f.nro_documento, cliente])
 
   async function guardar(e) {
     e.preventDefault()
@@ -40,7 +71,6 @@ function ClienteForm({ cliente, onClose, onSaved }) {
 
   return (
     <Modal as="form" onSubmit={guardar} onClose={onClose} titulo={cliente ? `Editar cliente ${cliente.clave}` : 'Nuevo cliente'}
-      subtitulo="El tipo y número de documento identifican al cliente: no puede repetirse."
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose}>Cancelar</button>
         <button className="btn btn-primary" disabled={enviando}><Icon name="check" size={16} /> {enviando ? 'Guardando…' : 'Guardar'}</button>
@@ -55,9 +85,12 @@ function ClienteForm({ cliente, onClose, onSaved }) {
         <div className="form-group">
           <label>Número</label>
           <input className="form-control mono" required maxLength={LARGO[f.tipo_documento]} value={f.nro_documento}
+            placeholder={consulta.estado === 'buscando' ? 'Consultando…' : ''}
             onChange={(e) => set('nro_documento', numero(e.target.value))} />
         </div>
       </div>
+      {consulta.estado === 'ok' && <div className="form-help"><Icon name="check" size={12} /> {esRuc ? 'Datos de la SUNAT' : 'Datos de RENIEC'}</div>}
+      {consulta.mensaje && <div className={consulta.estado === 'error' || consulta.estado === 'ok' ? 'form-error' : 'form-help'}>{consulta.mensaje}</div>}
       {esRuc ? (
         <div className="form-group">
           <label>Razón social</label>
@@ -129,7 +162,6 @@ export default function MaestroClientes() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Maestro de clientes</h1>
-          <p className="page-subtitle">Un registro por cliente, identificado por tipo y número de documento. Se completa solo con las ventas en caja, las cuentas de la tienda online y la integración.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setForm({})}><Icon name="plus" /> Nuevo cliente</button>
       </div>
@@ -138,7 +170,6 @@ export default function MaestroClientes() {
         <div className="stat-card stat-black">
           <p className="stat-label">Clientes activos</p>
           <p className="stat-value">{total}</p>
-          <p className="stat-hint">Clave única: tipo + número de documento</p>
         </div>
         {Object.entries(ORIGEN_CLIENTE).map(([k, [label]]) => {
           const r = resumen.find((x) => x.origen === k)
@@ -146,7 +177,7 @@ export default function MaestroClientes() {
             <div key={k} className="stat-card">
               <p className="stat-label">{label}</p>
               <p className="stat-value">{r ? r.activos : 0}</p>
-              <p className="stat-hint">{r && r.total !== r.activos ? `${r.total - r.activos} desactivados` : 'registrados desde aquí'}</p>
+              <p className="stat-hint">{r && r.total !== r.activos ? `${r.total - r.activos} desactivados` : ''}</p>
             </div>
           )
         })}

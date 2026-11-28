@@ -222,7 +222,6 @@ export default function Promociones() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Promociones</h1>
-          <p className="page-subtitle">Crea promociones con vigencia para la tienda online y las cajas: 2x1, 3x1, descuentos, precio especial, cupones y más.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setElegir(true)} disabled={!tipos}><Icon name="plus" /> Nueva promoción</button>
       </div>
@@ -266,7 +265,7 @@ export default function Promociones() {
       </div>
 
       {elegir && tipos && (
-        <Modal titulo="¿Qué tipo de promoción quieres crear?" subtitulo="Elige un tipo; luego defines los productos y su tiempo de validez." size="lg" onClose={() => setElegir(false)}>
+        <Modal titulo="¿Qué tipo de promoción quieres crear?" size="lg" onClose={() => setElegir(false)}>
           <div className="presets">
             {tipos.presets.map((p) => (
               <button type="button" key={p.id} className="preset" onClick={() => { setElegir(false); setForm(nuevaDesdePreset(p)) }}>

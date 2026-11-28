@@ -29,7 +29,6 @@ export default function Integraciones() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Integraciones</h1>
-          <p className="page-subtitle">Empresas con las que compartimos clientes por API, de ida y vuelta. Para sumar una empresa basta con la URL de su API y su token.</p>
         </div>
         {datos?.puede_administrar && (
           <button type="button" className="btn btn-primary" onClick={() => navigate('/integraciones/nueva')}><Icon name="plus" /> Agregar empresa</button>

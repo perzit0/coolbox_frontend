@@ -45,7 +45,6 @@ export default function MiCuenta({ sesion, onUsuario }) {
       <div className="page-header">
         <div>
           <h1 className="page-title">Mi cuenta</h1>
-          <p className="page-subtitle">Tus datos, roles asignados y seguridad de acceso.</p>
         </div>
       </div>
 

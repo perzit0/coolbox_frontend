@@ -76,7 +76,6 @@ export default function MiCaja() {
         <div className="page-header">
           <div>
             <h1 className="page-title">Mi caja</h1>
-            <p className="page-subtitle">Abre tu caja con el efectivo con el que inicias el turno. Sin caja abierta no se pueden registrar ventas.</p>
           </div>
         </div>
         <div className="card caja-apertura">
@@ -156,7 +155,7 @@ export default function MiCaja() {
           {ciego ? (
             <>
               <p className="stat-value">Cuadre ciego</p>
-              <p className="stat-hint">Lo verás al cerrar, después de contar tu gaveta. Fondo inicial {money(caja.monto_apertura)}{r.retiros ? ` · retiros ${money(r.retiros)}` : ''}.</p>
+              <p className="stat-hint">Fondo inicial {money(caja.monto_apertura)}{r.retiros ? ` · retiros ${money(r.retiros)}` : ''}.</p>
             </>
           ) : (
             <>
@@ -233,7 +232,6 @@ function RetiroModal({ onClose, onConfirmar }) {
   const valido = Number(monto) > 0
   return (
     <Modal size="sm" as="form" onClose={onClose} titulo="Retiro parcial de efectivo"
-      subtitulo="El supervisor retira efectivo de la gaveta (sangría) para no acumular dinero en caja."
       onSubmit={(e) => { e.preventDefault(); if (valido) onConfirmar(Number(monto), nota.trim()) }}
       footer={(
         <>

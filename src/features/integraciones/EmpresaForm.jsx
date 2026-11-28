@@ -48,7 +48,7 @@ export default function EmpresaForm({ empresa, onClose, onGuardado }) {
 
   return (
     <Modal titulo={editar ? `Editar ${empresa.nombre}` : 'Agregar empresa'} onClose={onClose}
-      subtitulo={editar ? 'Deja el token vacío para mantener el actual.' : 'Con la URL de su API y su token queda lista para compartir clientes en ambos sentidos.'}
+      subtitulo={editar ? 'Deja el token vacío para mantener el actual.' : undefined}
       footer={<>
         <button type="button" className="btn btn-outline" onClick={onClose}>Cancelar</button>
         <button type="submit" form="form-empresa" className="btn btn-primary" disabled={enviando}>{enviando ? 'Guardando…' : editar ? 'Guardar cambios' : 'Agregar empresa'}</button>
@@ -58,7 +58,7 @@ export default function EmpresaForm({ empresa, onClose, onGuardado }) {
           <div className="form-group">
             <label>Nombre de la empresa</label>
             <input className="form-control" value={f.nombre} onChange={set('nombre')} placeholder="p. ej. J2F Monitoreo" maxLength={80} required autoFocus />
-            <span className="form-help">Así aparecerá en el menú, los lotes, la traza y el maestro de clientes. No se puede cambiar después.</span>
+            <span className="form-help">No se puede cambiar después.</span>
           </div>
         )}
         <div className="form-group">
@@ -69,7 +69,6 @@ export default function EmpresaForm({ empresa, onClose, onGuardado }) {
           <label>Token de su API {editar && empresa.tiene_clave && <span className="muted">(actual ••••{empresa.clave_sufijo})</span>}</label>
           <input className="form-control" type="password" autoComplete="new-password" value={f.clave} onChange={set('clave')}
             placeholder={editar ? 'Dejar vacío para mantener el actual' : 'La clave que nos entregó la empresa'} maxLength={500} />
-          <span className="form-help">Se guarda cifrado; en pantalla solo se verán sus últimos 4 caracteres.</span>
         </div>
         <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => setAvanzado((v) => !v)}>
           {avanzado ? 'Ocultar opciones avanzadas' : 'Opciones avanzadas (cabecera, esquema, mapeo de campos)'}
@@ -100,7 +99,6 @@ export default function EmpresaForm({ empresa, onClose, onGuardado }) {
               <label>Mapeo de campos (opcional)</label>
               <textarea className="form-control mono" rows={4} value={f.mapeo} onChange={set('mapeo')}
                 placeholder={'{ "nro_documento": "document_number", "razon_social": "business_name" }'} />
-              <span className="form-help">Solo si sus campos tienen nombres poco comunes; los habituales se reconocen solos.</span>
             </div>
           </>
         )}

@@ -34,7 +34,6 @@ export default function Kardex() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Kardex de inventario</h1>
-          <p className="page-subtitle">Trazabilidad de cada unidad: ventas, anulaciones, entradas, salidas y ajustes.</p>
         </div>
         <button className="btn btn-outline" onClick={cargar}><Icon name="refresh" /> Actualizar</button>
       </div>

@@ -121,7 +121,7 @@ export default function ProductoForm({ producto, familias, marcas: marcasInicial
   return (
     <Modal as="form" onSubmit={guardar} size="lg" onClose={onClose}
       titulo={esNuevo ? 'Registrar producto' : 'Editar producto'}
-      subtitulo={esNuevo ? 'El SKU se genera automáticamente según familia, subfamilia y marca.' : producto.nombre}
+      subtitulo={esNuevo ? undefined : producto.nombre}
       footer={(
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancelar</button>

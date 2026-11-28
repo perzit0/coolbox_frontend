@@ -93,9 +93,7 @@ export default function CierreCajaModal({ caja, onClose, onCerrada }) {
   return (
     <Modal size="lg" as="form" onSubmit={confirmar} onClose={onClose}
       titulo={`Cierre de caja ${caja.codigo}`}
-      subtitulo={ciego
-        ? 'Cuadre ciego: cuenta tu gaveta por denominación. El sistema te dirá si cuadra después de enviar el conteo.'
-        : 'Cuenta el efectivo de tu gaveta por denominación.'}
+      subtitulo="Cuenta el efectivo de tu gaveta por denominación."
       footer={(
         <>
           <button type="button" className="btn btn-outline" onClick={onClose}>Cancelar</button>
@@ -143,7 +141,6 @@ export default function CierreCajaModal({ caja, onClose, onCerrada }) {
               })}
             </tbody>
           </table>
-          <div className="form-help">Si lo dejas vacío se asume que tu reporte coincide con el sistema.</div>
         </div>
       )}
 

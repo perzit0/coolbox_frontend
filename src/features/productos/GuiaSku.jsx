@@ -23,7 +23,6 @@ export default function GuiaSku() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Familias y SKU</h1>
-          <p className="page-subtitle">Cómo se arma el código interno de 8 dígitos de cada producto.</p>
         </div>
       </div>
 

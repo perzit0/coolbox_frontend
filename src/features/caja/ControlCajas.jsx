@@ -36,7 +36,6 @@ export default function ControlCajas() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Control de cajas</h1>
-          <p className="page-subtitle">Revisa los turnos de los cajeros, sus arqueos, retiros y las autorizaciones dadas con PIN.</p>
         </div>
         <button type="button" className="btn btn-outline" onClick={cargar}><Icon name="refresh" /> Actualizar</button>
       </div>

@@ -64,7 +64,7 @@ export default function UsuarioForm({ roles, usuario, onClose, onGuardado }) {
   return (
     <Modal as="form" onSubmit={guardar} size="lg" onClose={onClose}
       titulo={esNuevo ? 'Registrar nuevo usuario' : `Editar: ${usuario.nombre_completo}`}
-      subtitulo={esNuevo ? 'Toma los datos del colaborador; el correo y la contraseña temporal se generan al guardar.' : usuario.email}
+      subtitulo={esNuevo ? undefined : usuario.email}
       footer={(
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancelar</button>

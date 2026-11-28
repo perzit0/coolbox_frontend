@@ -32,7 +32,7 @@ export default function DashboardAdmin({ sesion }) {
       <div className="page-header">
         <div>
           <h1 className="page-title">Panel administrativo</h1>
-          <p className="page-subtitle">Bienvenido, {sesion.usuario.nombres}. Resumen operativo de la tienda.</p>
+          <p className="page-subtitle">Bienvenido, {sesion.usuario.nombres}.</p>
         </div>
         <div className="actions-inline">
           <Link to="/admin/usuarios" className="btn btn-outline"><Icon name="users" /> Usuarios</Link>

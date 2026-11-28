@@ -50,7 +50,7 @@ export default function Productos({ permisos }) {
         <div>
           <h1 className="page-title">Productos</h1>
           <p className="page-subtitle">
-            Catálogo con SKU de 8 dígitos por familia. {productos.length} producto{productos.length === 1 ? '' : 's'} en la vista.
+            {productos.length} producto{productos.length === 1 ? '' : 's'} en la vista.
           </p>
         </div>
         <div className="actions-inline">

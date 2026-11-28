@@ -305,8 +305,7 @@ export default function NuevaVenta({ sesion }) {
         <div>
           <h1 className="page-title">Nueva venta</h1>
           <p className="page-subtitle">
-            Caja de <strong>{sesion.usuario.nombres} {sesion.usuario.apellido_paterno}</strong> · {sesion.rol_activo.nombre}.
-            Escanea o escribe el SKU y presiona Enter.
+            Caja de <strong>{sesion.usuario.nombres} {sesion.usuario.apellido_paterno}</strong> · {sesion.rol_activo.nombre}
           </p>
         </div>
         <div className="actions-inline">
@@ -427,7 +426,6 @@ export default function NuevaVenta({ sesion }) {
               </div>
             ))}
           </div>
-          {totales.items.length > 0 && <div className="form-help">Restar o quitar un producto ya registrado requiere el PIN del supervisor.</div>}
 
           <div className="cliente-campos">
             <div className="form-group compact">
@@ -446,7 +444,6 @@ export default function NuevaVenta({ sesion }) {
                 onChange={(e) => set({ clienteNombre: e.target.value })} />
             </div>
           </div>
-          {!clienteDocumento && <div className="form-help">Con DNI o RUC el nombre se completa solo. Toda boleta o factura lleva los datos del cliente.</div>}
           {clienteDocumento && !documentoValido && <div className="form-error">El documento debe tener 8 (DNI), 9 (CE) u 11 (RUC) dígitos.</div>}
           {consulta.estado === 'error' && <div className="form-help">{consulta.mensaje}</div>}
           {consulta.estado === 'ok' && consulta.direccion && <div className="form-help">Dirección fiscal: {consulta.direccion}</div>}

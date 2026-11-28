@@ -90,7 +90,6 @@ export default function GestionUsuarios({ sesion }) {
       <div className="page-header">
         <div>
           <h1 className="page-title">Gestión de usuarios</h1>
-          <p className="page-subtitle">Registra al personal, asigna roles y entrega las credenciales generadas.</p>
         </div>
         <button className="btn btn-primary" onClick={() => { setUsuarioEditando(null); setFormAbierto(true) }}>
           <Icon name="plus" /> Registrar usuario

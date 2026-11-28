@@ -108,7 +108,6 @@ function AutorizacionModal({ accion, descripcion, monto, venta_id, detalle, onDo
   return (
     <Modal size="sm" as="form" onSubmit={enviar} onClose={() => onDone(null)}
       titulo="Autorización de supervisor"
-      subtitulo="El supervisor ingresa su PIN en esta caja. La venta en curso no se pierde."
       footer={(
         <>
           <button type="button" className="btn btn-ghost" onClick={() => onDone(null)}>Cancelar</button>

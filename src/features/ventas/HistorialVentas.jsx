@@ -71,10 +71,6 @@ export default function HistorialVentas({ puedeAnular = false, esCajero = false,
       <div className="page-header">
         <div>
           <h1 className="page-title">Historial de ventas</h1>
-          <p className="page-subtitle">
-            {puedeAnular ? 'Consulta, reimprime y anula ventas registradas.'
-              : esCajero ? 'Consulta tus ventas. Anular o reimprimir requiere el PIN del supervisor.' : 'Consulta las ventas registradas.'}
-          </p>
         </div>
         <div className="segmented">
           <button type="button" onClick={() => setFiltros({ ...FILTROS, desde: hoyLima(), hasta: hoyLima() })}>Hoy</button>

@@ -222,6 +222,7 @@ export const pedidosOnlineApi = {
 export const maestroClientesApi = {
   listar: (params) => api(`/maestro-clientes${qs(params)}`),
   resumen: () => api('/maestro-clientes/resumen'),
+  consultar: (numero) => api(`/maestro-clientes/consulta/${encodeURIComponent(numero)}`),
   crear: (payload) => api('/maestro-clientes', json('POST', payload)),
   editar: (id, payload) => api(`/maestro-clientes/${id}`, json('PUT', payload)),
   cambiarEstado: (id, activo) => api(`/maestro-clientes/${id}/estado`, json('POST', { activo })),

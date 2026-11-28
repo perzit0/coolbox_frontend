@@ -46,7 +46,6 @@ export default function GestionStock() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Control de almacén</h1>
-          <p className="page-subtitle">Entradas, salidas y ajustes de inventario.</p>
         </div>
       </div>
 

@@ -64,7 +64,7 @@ function LoteModal({ loteId, onClose }) {
         </table>
       </div>
       {verPayload && (
-        <Modal titulo={`Registro ${verPayload.fila} tal como llegó`} subtitulo="Contenido guardado en la tabla stage (cliente_stage.payload)" onClose={() => setVerPayload(null)}
+        <Modal titulo={`Registro ${verPayload.fila} tal como llegó`} onClose={() => setVerPayload(null)}
           footer={<button type="button" className="btn btn-outline" onClick={() => setVerPayload(null)}>Cerrar</button>}>
           <pre className="json-box">{JSON.stringify(verPayload.payload, null, 2)}</pre>
         </Modal>
@@ -175,7 +175,6 @@ export default function IntegracionEmpresa() {
       <div className="page-header">
         <div>
           <h1 className="page-title">{socio ? socio.nombre : 'Integración'} {socio && !socio.activo && <span className="badge badge-gray">Desactivada</span>}</h1>
-          <p className="page-subtitle">Intercambio de clientes por API, de ida y vuelta. Lo recibido entra primero a la tabla de desembarco (stage) y solo lo válido y no repetido pasa al maestro.</p>
         </div>
         <div className="actions-inline">
           {puedeAdministrar && socio && <>

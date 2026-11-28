@@ -63,7 +63,6 @@ function VerificarModal({ archivo, onClose }) {
   const badge = (k) => <span className={`badge ${(ESTADO[k] || [])[1] || 'badge-gray'}`}>{(ESTADO[k] || [k])[0]}</span>
   return (
     <Modal onClose={onClose} titulo={`Verificar ${archivo.nombre}`}
-      subtitulo="Se recalcula la huella SHA-256 del archivo y se compara con la registrada al recibirlo de la SUNAT."
       footer={<button type="button" className="btn btn-outline" onClick={onClose}>Cerrar</button>}>
       {!r ? <p className="muted">Calculando…</p> : (
         <>
@@ -165,7 +164,6 @@ export default function Comprobantes({ puedeSincronizar = false }) {
       <div className="page-header">
         <div>
           <h1 className="page-title">Comprobantes electrónicos</h1>
-          <p className="page-subtitle">Cada PDF, XML firmado y CDR que entrega la SUNAT se descarga una sola vez y queda ordenado por tipo, año, mes y día en la carpeta del sistema, en la nube y en la copia local de la PC. Al abrirlos no se consulta la API.</p>
         </div>
         {puedeSincronizar && (
           <button type="button" className="btn btn-outline" disabled={sincronizando} onClick={sincronizar}>
@@ -178,7 +176,6 @@ export default function Comprobantes({ puedeSincronizar = false }) {
         <div className="stat-card stat-black">
           <p className="stat-label">Comprobantes guardados</p>
           <p className="stat-value">{tot ? tot.comprobantes : '—'}</p>
-          <p className="stat-hint">Boletas, facturas y notas de crédito</p>
         </div>
         <div className="stat-card">
           <p className="stat-label">Archivos</p>
