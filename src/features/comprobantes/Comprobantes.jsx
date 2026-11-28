@@ -149,6 +149,7 @@ export default function Comprobantes({ puedeSincronizar = false }) {
         r.recuperados && `${r.recuperados} comprobantes recuperados de la API`,
         r.subidos && `${r.subidos} copiados a la nube`,
         r.corregidos && `${r.corregidos} con archivos de otro comprobante retirados`,
+        r.huerfanos && `${r.huerfanos} archivos sueltos quitados del índice`,
       ].filter(Boolean)
       fb.ok(partes.length ? `Sincronizado: ${partes.join(', ')}.` : `Todo en orden: ${r.revisados} comprobantes revisados.`)
       if (r.sin_archivos?.length) {
