@@ -80,7 +80,7 @@ export default function NuevaVenta({ sesion }) {
       ventasApi.consultarDocumento(clienteDocumento).then((r) => {
         if (!vivo) return
         set({ clienteNombre: r.nombre, clienteFuente: r.fuente })
-        setConsulta({ estado: 'ok', mensaje: '' })
+        setConsulta({ estado: 'ok', mensaje: '', direccion: r.direccion || '', aviso: r.aviso || '' })
       }).catch((err) => {
         if (vivo) setConsulta({ estado: 'error', mensaje: err.detail || 'No se pudo consultar el documento: escribe el nombre.' })
       })
@@ -449,6 +449,10 @@ export default function NuevaVenta({ sesion }) {
           {!clienteDocumento && <div className="form-help">Con DNI o RUC el nombre se completa solo. Toda boleta o factura lleva los datos del cliente.</div>}
           {clienteDocumento && !documentoValido && <div className="form-error">El documento debe tener 8 (DNI), 9 (CE) u 11 (RUC) dígitos.</div>}
           {consulta.estado === 'error' && <div className="form-help">{consulta.mensaje}</div>}
+          {consulta.estado === 'ok' && consulta.direccion && <div className="form-help">Dirección fiscal: {consulta.direccion}</div>}
+          {consulta.estado === 'ok' && consulta.aviso && (
+            <div className="form-error">{consulta.aviso} La SUNAT podría rechazar la factura: confirma los datos con el cliente.</div>
+          )}
 
           <div className="pagos">
             <div className="pagos-head">
