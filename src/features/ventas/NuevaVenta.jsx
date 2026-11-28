@@ -6,7 +6,7 @@ import { useFeedback } from '../../components/Feedback'
 import Icon from '../../components/Icon'
 import ProductoImagen from '../../components/ProductoImagen'
 import SkuCode from '../../components/SkuCode'
-import { AYUDA_METODO, fechaHora, hoyLima, METODOS_COBRO, METODOS_PAGO, money, ZONA_HORARIA } from '../../utils/format'
+import { fechaHora, hoyLima, METODOS_COBRO, METODOS_PAGO, money, ZONA_HORARIA } from '../../utils/format'
 import useCatalogo from '../productos/useCatalogo'
 import ComprobanteModal from './ComprobanteModal'
 import PosSimulado from './PosSimulado'
@@ -469,7 +469,6 @@ export default function NuevaVenta({ sesion }) {
                         onClick={() => setPago(i, { metodo: id })}>{METODOS_PAGO[id].replace(' (POS)', '')}</button>
                     ))}
                   </div>
-                  <div className="form-help">{AYUDA_METODO[p.metodo]}</div>
 
                   {mixto && (
                     <div className="pago-monto">

@@ -44,15 +44,6 @@ export const METODOS_COBRO = ['efectivo', 'tarjeta', 'yape', 'plin']
 export const metodoLabel = (m) => METODO_LABEL[m] || m
 
 /** Ayuda corta que ve el cajero al elegir el medio de pago. */
-export const AYUDA_METODO = {
-  efectivo: 'Cuenta el dinero frente al cliente y entrega el vuelto.',
-  tarjeta: 'Al cobrar, el POS pedirá insertar, deslizar o acercar la tarjeta.',
-  qr: 'Genera el QR en el POS (Yape, Plin u otra billetera) y copia el N° de operación del voucher.',
-  yape: 'Al cobrar, se mostrará el QR de Yape de la tienda para que el cliente lo escanee.',
-  plin: 'Al cobrar, se mostrará el QR de Plin de la tienda para que el cliente lo escanee.',
-}
-
-
 export const ACCIONES_AUTORIZACION = {
   ANULAR_ITEM: 'Retirar producto del carrito',
   VACIAR_CARRITO: 'Cancelar venta en curso',
