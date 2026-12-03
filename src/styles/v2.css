@@ -201,7 +201,7 @@ body.modal-open { overflow: hidden; }
 .input-addon:last-child { border-radius: 0 var(--cb-radius) var(--cb-radius) 0; }
 .input-addon:hover { color: var(--cb-red); background: #fff; }
 
-/* ---------- Almacén / kardex ---------- */
+/* ---------- Almacén (stock) ---------- */
 .mini-stats { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .mini-stat {
   background: #fff; border: 1px solid var(--cb-border); border-radius: var(--cb-radius); padding: 0.6rem 1rem;
@@ -245,7 +245,7 @@ body.modal-open { overflow: hidden; }
 .qty input { width: 42px; border: 0; text-align: center; font-weight: 700; padding: 0.25rem 0; -moz-appearance: textfield; }
 .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .form-group.compact { margin-bottom: 0; gap: 0.35rem; }
-.pay-methods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem; }
+.pay-methods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; }
 .pay-method {
   border: 1.5px solid var(--cb-border-strong); background: #fff; border-radius: 6px; padding: 0.5rem 0.2rem;
   font-size: 0.75rem; font-weight: 700; cursor: pointer; color: var(--cb-text-soft);
@@ -362,7 +362,6 @@ a.btn, .btn { text-decoration: none; }
 .data-table td.num, .ticket .num { white-space: nowrap; }
 .data-table td.truncate { max-width: 260px; }
 .sku-block.sku-p3 { color: var(--cb-black); }
-.kardex-motivo { min-width: 200px; }
 
 /* SKU en texto simple (sin bloques de color) */
 .sku-text { font-family: ui-monospace, Consolas, monospace; color: var(--cb-text-soft); white-space: nowrap; align-self: flex-start; }
@@ -410,7 +409,7 @@ a.btn, .btn { text-decoration: none; }
 .pin-input { font-size: 1.4rem; letter-spacing: .5em; text-align: center; font-weight: 700; }
 .modal-backdrop + .modal-backdrop { background: rgba(0, 0, 0, .35); }
 
-/* ---------- Venta: carrito, descuento y pagos ---------- */
+/* ---------- Venta: carrito, descuento y medio de pago (uno por venta) ---------- */
 .link-btn { border: 0; background: none; padding: 0; color: var(--cb-red); font-size: .75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: .2rem; }
 .link-btn:hover { text-decoration: underline; }
 .cart-item-sub { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
@@ -419,8 +418,7 @@ a.btn, .btn { text-decoration: none; }
 .descuento-row { display: flex; gap: .35rem; align-items: center; }
 .descuento-row .form-control { flex: 1; }
 .pagos { display: flex; flex-direction: column; gap: .5rem; }
-.pagos-head { display: flex; justify-content: space-between; align-items: center; }
-.pagos-head label { font-weight: 700; font-size: .85rem; display: inline-flex; gap: .4rem; align-items: center; }
+.pagos-titulo { font-weight: 700; font-size: .85rem; }
 .pago-linea { display: flex; flex-direction: column; gap: .4rem; padding: .6rem; border: 1px solid var(--cb-border-strong); border-radius: 8px; background: #fff; }
 .pago-monto { display: flex; gap: .35rem; align-items: center; }
 .pago-monto .form-control { flex: 1; }

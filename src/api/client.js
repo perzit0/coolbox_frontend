@@ -108,12 +108,10 @@ export const catalogoApi = {
 
 export const productosApi = {
   listar: (params = {}) => api(`/productos${qs(params)}`),
-  obtener: (id) => api(`/productos/${id}`),
   crear: (payload) => api('/productos', json('POST', payload)),
   editar: (id, payload) => api(`/productos/${id}`, json('PATCH', payload)),
+  // Pantalla Almacén: entrada, salida o ajuste (el backend deja la traza en movimiento_stock)
   moverStock: (id, payload) => api(`/productos/${id}/stock`, json('POST', payload)),
-  movimientos: (id) => api(`/productos/${id}/movimientos`),
-  movimientosRecientes: (params) => api(`/movimientos${qs(params)}`),
 }
 
 export const ventasApi = {

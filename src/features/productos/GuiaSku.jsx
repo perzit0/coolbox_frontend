@@ -46,7 +46,7 @@ export default function GuiaSku() {
               Ejemplo real: <SkuCode sku={ejemplo.sku} producto={ejemplo} /> = {ejemplo.familia} · {ejemplo.subfamilia} · {ejemplo.marca} · producto n.° {Number(ejemplo.sku?.slice(6))} → <em>{ejemplo.nombre}</em>
             </p>
           )}
-          <p className="muted small">El sistema genera el SKU al registrar el producto y no se puede editar: si se clasificó mal, se desactiva y se registra de nuevo, así el historial de ventas y el kardex siguen siendo correctos.</p>
+          <p className="muted small">El sistema genera el SKU al registrar el producto y no se puede editar: si se clasificó mal, se desactiva y se registra de nuevo, así el historial de ventas y los movimientos de stock siguen siendo correctos.</p>
         </div>
       </div>
 

@@ -57,8 +57,8 @@ página directamente.
 - Productos con SKU de 8 dígitos coloreado por bloques, filtros por familia,
   subfamilia, marca y estado de stock, vista tabla/grilla y formulario con
   vista previa del SKU. Página "Familias y SKU" que explica la codificación.
-- Almacén con entradas, salidas y ajustes por conteo con motivo; Kardex general
-  y por producto.
+- Almacén con entradas, salidas y ajustes por conteo con motivo (cada cambio queda
+  en la traza interna `movimiento_stock` del backend).
 - Nueva venta con búsqueda/escaneo por SKU (Enter agrega), filtros por familia,
   control de cantidades, cálculo de vuelto y ticket imprimible de 80 mm.
 - Historial de ventas con filtros, paginación y anulación con motivo.
@@ -71,7 +71,7 @@ página directamente.
 
 - **Mi caja** (`/caja`, Cajero): apertura con fondo inicial, resumen del turno con **cuadre ciego**, retiro parcial de efectivo con PIN, cierre con arqueo por billetes y monedas y conciliación de tarjeta/QR/Yape/Plin, reporte de cierre imprimible (80 mm) e historial de cierres.
 - **Autorización con PIN** (`src/components/Autorizacion.jsx`): modal que se abre sobre la venta en curso; el supervisor elige su nombre, escribe su PIN y el motivo. Se usa para quitar o restar productos, cancelar la venta, descuentos mayores al 5 %, anular ventas, retiros, reimpresiones y cierres con diferencia.
-- **Nueva venta**: pago mixto (efectivo, tarjeta en POS, QR, Yape, Plin) con N° de operación, descuento, DNI obligatorio en ventas mayores a S/ 700, **ventas en espera** (hasta 5) y borrador guardado en el navegador para no perder la venta si se recarga la página.
+- **Nueva venta**: un solo medio de pago por venta (efectivo con vuelto, o tarjeta, Yape o Plin en el POS de pruebas con N° de operación), DNI obligatorio en ventas mayores a S/ 700, **ventas en espera** (hasta 5) y borrador guardado en el navegador para no perder la venta si se recarga la página.
 - **Nueva venta** queda bloqueada si la caja está cerrada o es de un día anterior; muestra la caja activa y lo vendido.
 - **Control de cajas** (`/cajas`, Supervisor y Administrador): turnos abiertos y cerrados, sobrantes, faltantes, retiros, detalle de ventas por caja y **bitácora de autorizaciones**.
 - **Mi cuenta**: el Supervisor de Caja y el Administrador crean o cambian su PIN de autorización.

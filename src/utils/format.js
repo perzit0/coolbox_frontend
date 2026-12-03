@@ -29,7 +29,7 @@ export function hoyLima(offsetDias = 0) {
   return d.toLocaleDateString('en-CA', { timeZone: ZONA_HORARIA })
 }
 
-/** Medios de pago de una caja real en Lima. "mixto" = venta pagada con varios medios. */
+/** Nombre visible de cada medio de pago (también para ventas antiguas cobradas con QR del POS). */
 export const METODOS_PAGO = {
   efectivo: 'Efectivo',
   tarjeta: 'Tarjeta (POS)',
@@ -37,13 +37,12 @@ export const METODOS_PAGO = {
   yape: 'Yape',
   plin: 'Plin',
 }
-export const METODO_LABEL = { ...METODOS_PAGO, mixto: 'Pago mixto' }
-/** Medios con los que se cobra en caja (QR quedó solo para ventas antiguas). */
+/** Medios con los que se cobra una venta en caja: el cajero elige UNO por venta. */
 export const METODOS_COBRO = ['efectivo', 'tarjeta', 'yape', 'plin']
-/** Marcas de tarjeta que acepta Coolbox. */
-export const metodoLabel = (m) => METODO_LABEL[m] || m
+/** Nombre visible de un medio de pago (si no está en la lista, se muestra el código tal cual). */
+export const metodoLabel = (m) => METODOS_PAGO[m] || m
 
-/** Ayuda corta que ve el cajero al elegir el medio de pago. */
+/** Acciones que un supervisor autoriza con su PIN (nombre visible). */
 export const ACCIONES_AUTORIZACION = {
   ANULAR_ITEM: 'Retirar producto del carrito',
   VACIAR_CARRITO: 'Cancelar venta en curso',
@@ -53,16 +52,6 @@ export const ACCIONES_AUTORIZACION = {
   CIERRE_DIFERENCIA: 'Cierre de caja con diferencia',
   REIMPRESION: 'Reimpresión de comprobante',
   DEVOLUCION: 'Devolución con nota de crédito',
-}
-
-export const TIPOS_MOVIMIENTO = {
-  inicial: { label: 'Stock inicial', clase: 'badge-gray' },
-  entrada: { label: 'Entrada', clase: 'badge-green' },
-  salida: { label: 'Salida', clase: 'badge-red' },
-  ajuste: { label: 'Ajuste', clase: 'badge-yellow' },
-  venta: { label: 'Venta', clase: 'badge-black' },
-  anulacion: { label: 'Anulación', clase: 'badge-blue' },
-  devolucion: { label: 'Devolución', clase: 'badge-orange' },
 }
 
 /** Estado del comprobante electrónico ante la SUNAT. */

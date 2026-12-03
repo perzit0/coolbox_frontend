@@ -16,16 +16,23 @@ const MAX_EN_ESPERA = 5
 const r2 = (n) => Math.round(Number(n || 0) * 100) / 100
 
 /* Los precios los fija la empresa (lista + promociones): en caja no hay descuentos manuales.
- * Tarjeta, Yape y Plin se cobran en el POS de pruebas, que genera el N° de operación. */
-const pagoNuevo = (metodo = 'efectivo') => ({ metodo, monto: '', monto_recibido: '' })
+ * Cada venta se cobra con UN SOLO medio de pago: efectivo (recibido y vuelto) o tarjeta,
+ * Yape o Plin, que se cobran en el POS de pruebas (genera el N° de operación). */
+const pagoNuevo = (metodo = 'efectivo') => ({ metodo, monto_recibido: '' })
 // De dónde salió el nombre del cliente
 const FUENTE_CLIENTE = { CLIENTES: 'Cliente registrado' }
 
-const ventaVacia = () => ({ carrito: {}, clienteNombre: '', clienteDocumento: '', clienteFuente: '', pagos: [pagoNuevo()] })
-const limpiarBorrador = (b) => ({
-  ...b,
-  pagos: (b.pagos || [pagoNuevo()]).map((p) => ({ metodo: p.metodo, monto: p.monto || '', monto_recibido: p.monto_recibido || '' })),
-})
+const ventaVacia = () => ({ carrito: {}, clienteNombre: '', clienteDocumento: '', clienteFuente: '', pago: pagoNuevo() })
+
+/** Normaliza un borrador leído de localStorage (o una venta en espera).
+ * Los borradores guardados por versiones anteriores traen `pagos` (una lista): se toma
+ * solo el primero para que la pantalla no se rompa. Un medio desconocido vuelve a efectivo. */
+const limpiarBorrador = (b) => {
+  const { pagos, ...resto } = b
+  const anterior = (Array.isArray(pagos) && pagos[0]) || b.pago || {}
+  const metodo = METODOS_COBRO.includes(anterior.metodo) ? anterior.metodo : 'efectivo'
+  return { ...resto, pago: { metodo, monto_recibido: metodo === 'efectivo' ? String(anterior.monto_recibido ?? '') : '' } }
+}
 
 /* Almacenamiento local por cajero: borrador de la venta en curso (sobrevive a
  * una recarga o a un corte de red) y ventas en espera. */
@@ -56,7 +63,7 @@ export default function NuevaVenta({ sesion }) {
   const buscador = useRef(null)
   const [caja, setCaja] = useState(undefined) // undefined = cargando, null = sin caja abierta
 
-  const { carrito, clienteNombre, clienteDocumento, clienteFuente, pagos } = venta
+  const { carrito, clienteNombre, clienteDocumento, clienteFuente, pago } = venta
   const set = (cambios) => setVenta((v) => ({ ...v, ...(typeof cambios === 'function' ? cambios(v) : cambios) }))
 
   useEffect(() => { guardar(claveBorrador, venta) }, [venta, claveBorrador])
@@ -187,65 +194,49 @@ export default function NuevaVenta({ sesion }) {
   const documentoValido = [8, 9, 11].includes(clienteDocumento.length)
   const clienteCompleto = clienteNombre.trim() !== '' && documentoValido
 
-  // ---------------- Pagos
-  const mixto = pagos.length > 1
-  const montoPago = (p) => (mixto ? r2(p.monto) : totales.total)
-  const pagado = r2(pagos.reduce((a, p) => a + montoPago(p), 0))
-  const restante = r2(totales.total - pagado)
-  const setPago = (i, cambios) => set((v) => ({ pagos: v.pagos.map((p, j) => (j === i ? { ...p, ...cambios } : p)) }))
-  const agregarPago = () => set((v) => {
-    const usados = new Set(v.pagos.map((p) => p.metodo))
-    const metodo = ['tarjeta', 'yape', 'efectivo', 'plin'].find((m) => !usados.has(m)) || 'tarjeta'
-    const primero = v.pagos.length === 1 ? [{ ...v.pagos[0], monto: v.pagos[0].monto || '' }] : v.pagos
-    return { pagos: [...primero, pagoNuevo(metodo)] }
-  })
-  const quitarPago = (i) => set((v) => ({ pagos: v.pagos.filter((_, j) => j !== i) }))
+  // ---------------- Pago (uno solo por venta)
+  // El monto del pago siempre es el total de la venta: el servidor lo vuelve a calcular y
+  // rechaza el cobro si no coincide (por ejemplo, si cambió una promoción).
+  const esEfectivo = pago.metodo === 'efectivo'
+  const setPago = (cambios) => set((v) => ({ pago: { ...v.pago, ...cambios } }))
+  // Al cambiar de medio se limpia lo recibido: el vuelto solo aplica al efectivo.
+  const elegirMetodo = (metodo) => setPago({ metodo, monto_recibido: '' })
+  const vuelto = esEfectivo && pago.monto_recibido !== '' ? r2(Number(pago.monto_recibido) - totales.total) : null
+  const errorPago = vuelto !== null && vuelto < 0 ? 'El efectivo recibido no alcanza.' : null
 
-  const erroresPago = pagos.map((p) => {
-    const monto = montoPago(p)
-    if (mixto && monto <= 0) return 'Indica el monto.'
-    if (p.metodo === 'efectivo' && p.monto_recibido !== '' && Number(p.monto_recibido) < monto) return 'El efectivo recibido no alcanza.'
-    return null
-  })
-  const efectivoDuplicado = pagos.filter((p) => p.metodo === 'efectivo').length > 1
+  const puedeCobrar = totales.items.length > 0 && !errorPago && clienteCompleto
 
-  const puedeCobrar = totales.items.length > 0 && restante === 0 && erroresPago.every((e) => !e) && !efectivoDuplicado
-    && clienteCompleto
-
-  /** Abre el POS de pruebas para un pago y espera "Se realizó el pago" o "Cancelar". */
-  const cobrarEnPos = (pago) => new Promise((resolve) => setPos({ ...pago, resolve }))
+  /** Abre el POS de pruebas y espera "Se realizó el pago" (datos del voucher) o "Cancelar" (null). */
+  const cobrarEnPos = (datos) => new Promise((resolve) => setPos({ ...datos, resolve }))
 
   async function registrar() {
     setError('')
     if (!puedeCobrar) return
-    const electronicos = pagos.filter((p) => p.metodo !== 'efectivo')
-    if (electronicos.length === 0) {
+    // 1) Efectivo: confirmación simple. Tarjeta, Yape o Plin: pasa por el POS de pruebas.
+    let cobro = {}
+    if (esEfectivo) {
       const ok = await fb.confirmar({
         titulo: 'Confirmar cobro',
         mensaje: `Venta por ${money(totales.total)} (${totales.unidades} unidad${totales.unidades === 1 ? '' : 'es'}) en efectivo.`,
         textoConfirmar: 'Registrar venta',
       })
       if (!ok) return
+    } else {
+      cobro = await cobrarEnPos({ metodo: pago.metodo, monto: totales.total })
+      if (!cobro) { fb.info('Pago cancelado: la venta no se registró.'); return }
     }
-    // Cada pago con tarjeta, Yape o Plin pasa por el POS; si uno se cancela, la venta no se registra.
-    const cobros = []
-    for (const p of pagos) {
-      if (p.metodo === 'efectivo') { cobros.push({}); continue }
-      const r = await cobrarEnPos({ metodo: p.metodo, monto: montoPago(p) })
-      if (!r) { fb.info('Pago cancelado: la venta no se registró.'); return }
-      cobros.push(r)
-    }
+    // 2) Registrar la venta: `pagos` es una lista con exactamente un elemento (contrato del API).
     setEnviando(true)
     try {
       const r = await ventasApi.crear({
         cliente_nombre: clienteNombre.trim() || null,
         cliente_documento: clienteDocumento || null,
-        pagos: pagos.map((p, i) => ({
-          metodo: p.metodo,
-          monto: montoPago(p),
-          monto_recibido: p.metodo === 'efectivo' && p.monto_recibido !== '' ? Number(p.monto_recibido) : null,
-          ...cobros[i],
-        })),
+        pagos: [{
+          metodo: pago.metodo,
+          monto: totales.total,
+          monto_recibido: esEfectivo && pago.monto_recibido !== '' ? Number(pago.monto_recibido) : null,
+          ...cobro, // nro_operacion, proveedor, marca y tipo de tarjeta que devolvió el POS
+        }],
         items: totales.items.map((it) => ({ producto_id: it.producto.id, cantidad: it.cantidad })),
       })
       setComprobante(r.venta)
@@ -451,62 +442,40 @@ export default function NuevaVenta({ sesion }) {
             <div className="form-error">{consulta.aviso} La SUNAT podría rechazar la factura: confirma los datos con el cliente.</div>
           )}
 
+          {/* Medio de pago: se elige uno solo */}
           <div className="pagos">
-            <div className="pagos-head">
-              <label>Pago {mixto && <span className="badge badge-blue">Mixto</span>}</label>
-              {pagos.length < 3 && totales.total > 0 && (
-                <button type="button" className="link-btn" onClick={agregarPago}><Icon name="plus" size={13} /> Otro medio de pago</button>
-              )}
-            </div>
-            {pagos.map((p, i) => {
-              const monto = montoPago(p)
-              const vuelto = p.metodo === 'efectivo' && p.monto_recibido !== '' ? r2(Number(p.monto_recibido) - monto) : null
-              return (
-                <div key={i} className="pago-linea">
-                  <div className="pay-methods">
-                    {METODOS_COBRO.map((id) => (
-                      <button key={id} type="button" className={`pay-method ${p.metodo === id ? 'active' : ''}`}
-                        onClick={() => setPago(i, { metodo: id })}>{METODOS_PAGO[id].replace(' (POS)', '')}</button>
+            <label className="pagos-titulo">Medio de pago</label>
+            <div className="pago-linea">
+              <div className="pay-methods">
+                {METODOS_COBRO.map((id) => (
+                  <button key={id} type="button" className={`pay-method ${pago.metodo === id ? 'active' : ''}`}
+                    onClick={() => elegirMetodo(id)}>{METODOS_PAGO[id].replace(' (POS)', '')}</button>
+                ))}
+              </div>
+
+              {/* Efectivo: monto recibido (opcional) con atajos y cálculo del vuelto.
+                  Tarjeta, Yape o Plin: no piden datos aquí; al pulsar "Cobrar" se abre el POS de pruebas. */}
+              {esEfectivo && totales.total > 0 && (
+                <>
+                  <div className="pago-monto">
+                    <span className="pago-etq">Recibido</span>
+                    <input className="form-control" type="number" step="0.10" min="0" value={pago.monto_recibido}
+                      onChange={(e) => setPago({ monto_recibido: e.target.value })} placeholder={`Para el vuelto · cobra ${money(totales.total)}`} />
+                  </div>
+                  <div className="chip-row">
+                    <button type="button" className="chip" onClick={() => setPago({ monto_recibido: String(totales.total) })}>Exacto</button>
+                    {sugerencias(totales.total).map((v) => (
+                      <button key={v} type="button" className="chip" onClick={() => setPago({ monto_recibido: String(v) })}>{money(v)}</button>
                     ))}
                   </div>
-
-                  {mixto && (
-                    <div className="pago-monto">
-                      <span className="pago-etq">Monto</span>
-                      <input className="form-control" type="number" min="0" step="0.10" placeholder="Monto S/" value={p.monto}
-                        onChange={(e) => setPago(i, { monto: e.target.value })} />
-                      {restante > 0 && <button type="button" className="chip" onClick={() => setPago(i, { monto: String(r2(r2(p.monto) + restante)) })}>+ Restante {money(restante)}</button>}
-                      <button type="button" className="btn btn-ghost btn-icon" onClick={() => quitarPago(i)} aria-label="Quitar pago"><Icon name="x" size={14} /></button>
-                    </div>
+                  {vuelto !== null && (
+                    <div className={`cart-total-row vuelto ${vuelto < 0 ? 'neg' : ''}`}><span>{vuelto < 0 ? 'Falta' : 'Vuelto'}</span><span>{money(Math.abs(vuelto))}</span></div>
                   )}
+                </>
+              )}
 
-                  {p.metodo === 'efectivo' && monto > 0 && (
-                    <>
-                      <div className="pago-monto">
-                        <span className="pago-etq">Recibido</span>
-                        <input className="form-control" type="number" step="0.10" min="0" value={p.monto_recibido}
-                        onChange={(e) => setPago(i, { monto_recibido: e.target.value })} placeholder={`Para el vuelto · cobra ${money(monto)}`} />
-                      </div>
-                      <div className="chip-row">
-                        <button type="button" className="chip" onClick={() => setPago(i, { monto_recibido: String(monto) })}>Exacto</button>
-                        {sugerencias(monto).map((s) => (
-                          <button key={s} type="button" className="chip" onClick={() => setPago(i, { monto_recibido: String(s) })}>{money(s)}</button>
-                        ))}
-                      </div>
-                      {vuelto !== null && (
-                        <div className={`cart-total-row vuelto ${vuelto < 0 ? 'neg' : ''}`}><span>{vuelto < 0 ? 'Falta' : 'Vuelto'}</span><span>{money(Math.abs(vuelto))}</span></div>
-                      )}
-                    </>
-                  )}
-
-                  {totales.items.length > 0 && erroresPago[i] && <div className="form-error">{erroresPago[i]}</div>}
-                </div>
-              )
-            })}
-            {efectivoDuplicado && <div className="form-error">Registra el efectivo en una sola línea.</div>}
-            {mixto && restante !== 0 && totales.total > 0 && (
-              <div className="form-error">{restante > 0 ? `Falta asignar ${money(restante)}` : `Los pagos superan el total en ${money(-restante)}`}</div>
-            )}
+              {totales.items.length > 0 && errorPago && <div className="form-error">{errorPago}</div>}
+            </div>
           </div>
 
           <div className="cart-totals">

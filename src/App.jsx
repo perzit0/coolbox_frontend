@@ -93,7 +93,7 @@ export default function App() {
     )
   }
 
-  // Contraseña temporal: debe cambiarla antes de continuar (igual que en Matrícula UNFV)
+  // Contraseña temporal: debe cambiarla antes de continuar 
   if (sesion.usuario.debe_cambiar_password) {
     return (
       <Routes>

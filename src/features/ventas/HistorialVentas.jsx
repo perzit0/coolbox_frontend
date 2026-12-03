@@ -3,7 +3,7 @@ import { ventasApi } from '../../api/client'
 import { useFeedback } from '../../components/Feedback'
 import Icon from '../../components/Icon'
 import Pagination from '../../components/Pagination'
-import { fechaHora, hoyLima, METODO_LABEL, metodoLabel, money } from '../../utils/format'
+import { fechaHora, hoyLima, METODOS_PAGO, metodoLabel, money } from '../../utils/format'
 import ComprobanteModal from './ComprobanteModal'
 import DevolucionModal from './DevolucionModal'
 import useAnularVenta from './useAnularVenta'
@@ -93,7 +93,8 @@ export default function HistorialVentas({ puedeAnular = false, esCajero = false,
         </select>
         <select className="form-control" value={filtros.metodo_pago} onChange={(e) => set('metodo_pago', e.target.value)}>
           <option value="">Todos los pagos</option>
-          {Object.entries(METODO_LABEL).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+          {/* Un medio por venta: el filtro busca las ventas cobradas con el medio elegido */}
+          {Object.entries(METODOS_PAGO).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
         </select>
         {vendedores.length > 1 && (
           <select className="form-control" value={filtros.usuario_id} onChange={(e) => set('usuario_id', e.target.value)}>
